@@ -1,0 +1,17 @@
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\ArtisanLinkApplication.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\auth\controller\AuthController.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\auth\dto\AuthResponse.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\auth\dto\LoginRequest.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\auth\dto\RegisterRequest.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\auth\service\AuthService.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\common\ApiResponse.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\common\enums\Role.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\config\SecurityConfig.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\exception\EmailAlreadyExistsException.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\exception\GlobalExceptionHandler.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\security\AuthEntryPointJwt.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\security\AuthTokenFilter.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\security\JwtUtils.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\user\model\User.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\user\repository\UserRepository.java
+C:\Users\elmahdi\Desktop\hna ga3 tkhrbi9 dial PFE\backend-main\backend-main\pfe\src\main\java\com\artisanlink\user\service\UserDetailsServiceImpl.java
