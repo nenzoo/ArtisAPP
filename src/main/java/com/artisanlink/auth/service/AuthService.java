@@ -1,67 +1,126 @@
 package com.artisanlink.auth.service;
 
-import com.artisanlink.auth.dto.AuthResponse;
-import com.artisanlink.auth.dto.LoginRequest;
-import com.artisanlink.auth.dto.RegisterRequest;
+import com.artisanlink.auth.dto.MeResponse;
+import com.artisanlink.auth.dto.UserProfileResponse;
 import com.artisanlink.common.enums.Role;
-import com.artisanlink.exception.EmailAlreadyExistsException;
-import com.artisanlink.security.JwtUtils;
 import com.artisanlink.user.model.User;
 import com.artisanlink.user.repository.UserRepository;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
 
-    private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtUtils jwtUtils;
 
-    public AuthService(
-            AuthenticationManager authenticationManager,
-            UserRepository userRepository,
-            PasswordEncoder passwordEncoder,
-            JwtUtils jwtUtils
-    ) {
-        this.authenticationManager = authenticationManager;
+    public AuthService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtUtils = jwtUtils;
     }
 
+    /**
+     * Vérifie le token Firebase et crée/récupère l'utilisateur dans MySQL
+     * 
+     * @param firebaseToken Le token Firebase ID Token
+     * @return MeResponse avec les informations de l'utilisateur
+     * @throws FirebaseAuthException Si le token est invalide
+     */
     @Transactional
-    public void register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new EmailAlreadyExistsException("Email already used");
+    public MeResponse verifyFirebaseTokenAndCreateUser(String firebaseToken) throws FirebaseAuthException {
+        // Vérifier le token Firebase
+        FirebaseToken decodedToken = FirebaseAuth.getInstance().verifyIdToken(firebaseToken);
+        String firebaseUid = decodedToken.getUid();
+        String email = decodedToken.getEmail();
+        
+        if (email == null) {
+            throw new RuntimeException("L'email est requis dans le token Firebase");
         }
 
-        User user = User.builder()
-                .firstName(request.getFirstName())
-                .lastName(request.getLastName())
-                .email(request.getEmail())
-                .phone(request.getPhone())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .role(Role.CLIENT)
+        // Chercher l'utilisateur par firebase_uid ou email
+        User user = userRepository.findByFirebaseUid(firebaseUid)
+                .orElse(userRepository.findByEmail(email).orElse(null));
+
+        if (user == null) {
+            // Créer un nouvel utilisateur
+            String name = decodedToken.getName();
+            String firstName = "User";
+            String lastName = "Name";
+            
+            // Extraire firstName et lastName du nom Firebase si disponible
+            if (name != null && !name.isEmpty()) {
+                String[] nameParts = name.split(" ", 2);
+                firstName = nameParts[0];
+                lastName = nameParts.length > 1 ? nameParts[1] : "";
+            }
+
+            // Récupérer le téléphone depuis les claims Firebase si disponible
+            String phone = decodedToken.getClaims().get("phone_number") != null 
+                    ? decodedToken.getClaims().get("phone_number").toString() 
+                    : "";
+
+            user = User.builder()
+                    .firebaseUid(firebaseUid)
+                    .firstName(firstName)
+                    .lastName(lastName)
+                    .email(email)
+                    .phone(phone)
+                    .role(Role.CLIENT)
+                    .build();
+            
+            user = userRepository.save(user);
+        } else {
+            // Mettre à jour le firebase_uid si l'utilisateur existe mais n'a pas de firebase_uid
+            if (user.getFirebaseUid() == null || user.getFirebaseUid().isEmpty()) {
+                user.setFirebaseUid(firebaseUid);
+                user = userRepository.save(user);
+            }
+        }
+
+        // Construire la réponse
+        UserProfileResponse userProfile = UserProfileResponse.builder()
+                .id(user.getId())
+                .firebaseUid(user.getFirebaseUid())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .role(user.getRole())
                 .build();
 
-        userRepository.save(user);
+        return MeResponse.builder()
+                .user(userProfile)
+                .message("Utilisateur authentifié avec succès")
+                .build();
     }
 
-    public AuthResponse login(LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
-        );
+    /**
+     * Récupère le profil de l'utilisateur actuellement authentifié
+     * 
+     * @return UserProfileResponse avec les informations de l'utilisateur
+     */
+    public UserProfileResponse getCurrentUserProfile() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new RuntimeException("Utilisateur non authentifié");
+        }
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        String jwt = jwtUtils.generateJwtToken(authentication);
-        return new AuthResponse(jwt);
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        return UserProfileResponse.builder()
+                .id(user.getId())
+                .firebaseUid(user.getFirebaseUid())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .role(user.getRole())
+                .build();
     }
 }
-

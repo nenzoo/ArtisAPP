@@ -18,7 +18,7 @@ spring:
         format_sql: true
     open-in-view: false
 
-jwt:
-  secret: "MaCleSecreteHyperLonguePourLeProjetPFE2026_PourEviterLesErreursDeTaille_Minimum32Chars"
-  expiration: 86400000
+firebase:
+  config-path: serviceAccountKey.json
+
 

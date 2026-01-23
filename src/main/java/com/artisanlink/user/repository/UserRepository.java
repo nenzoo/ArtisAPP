@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
+    Optional<User> findByFirebaseUid(String firebaseUid);
     boolean existsByEmail(String email);
+    boolean existsByFirebaseUid(String firebaseUid);
 }
 

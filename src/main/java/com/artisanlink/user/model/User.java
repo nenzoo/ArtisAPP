@@ -25,10 +25,13 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "firebase_uid", nullable = false, unique = true)
+    private String firebaseUid;
+
+    @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @Column(nullable = false)
+    @Column(name = "last_name", nullable = false)
     private String lastName;
 
     @Column(nullable = false, unique = true)
@@ -37,12 +40,10 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String phone;
 
-    @Column(nullable = false)
-    private String password;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Role role;
+    @Builder.Default
+    private Role role = Role.CLIENT;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -52,6 +53,12 @@ public class User implements UserDetails {
     @Override
     public String getUsername() {
         return email;
+    }
+
+    @Override
+    public String getPassword() {
+        // Firebase handles authentication, no password stored
+        return null;
     }
 
     @Override
@@ -71,6 +78,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
+        // Firebase handles account status
         return true;
     }
 }
