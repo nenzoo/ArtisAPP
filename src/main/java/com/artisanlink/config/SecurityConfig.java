@@ -31,8 +31,8 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Permettre POST /api/auth/me sans authentification (le token sera vérifié dans le controller)
-                        .requestMatchers("/api/auth/me").permitAll()
+                        // Permettre les endpoints d'authentification sans authentification préalable
+                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/google", "/api/auth/me").permitAll()
                         // Toutes les autres requêtes nécessitent une authentification
                         .anyRequest().authenticated()
                 );
