@@ -31,6 +31,11 @@ public class AuthService {
      */
     @Transactional
     public MeResponse verifyFirebaseTokenAndCreateUser(String firebaseToken) throws FirebaseAuthException {
+        // Validation basique du format
+        if (firebaseToken == null || firebaseToken.trim().isEmpty()) {
+            throw new IllegalArgumentException("Le token Firebase ne peut pas être vide");
+        }
+        
         // Vérifier le token Firebase
         FirebaseToken decodedToken = FirebaseAuth.getInstance().verifyIdToken(firebaseToken);
         String firebaseUid = decodedToken.getUid();

@@ -33,16 +33,36 @@ public class AuthController {
             String authHeader = request.getHeader("Authorization");
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(ApiResponse.fail("Token Firebase manquant ou invalide"));
+                        .body(ApiResponse.fail("Token Firebase manquant. Format attendu: Authorization: Bearer <token>"));
             }
 
-            String firebaseToken = authHeader.substring(7);
+            String firebaseToken = authHeader.substring(7).trim();
+            
+            // Validation basique du format JWT
+            if (firebaseToken.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.fail("Token Firebase vide"));
+            }
+            
+            // Un JWT Firebase ID Token doit avoir 3 parties séparées par des points
+            String[] parts = firebaseToken.split("\\.");
+            if (parts.length != 3) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.fail("Format de token invalide. Un Firebase ID Token doit être un JWT avec 3 parties séparées par des points."));
+            }
+            
             MeResponse meResponse = authService.verifyFirebaseTokenAndCreateUser(firebaseToken);
             
             return ResponseEntity.ok(ApiResponse.ok("Authentification réussie", meResponse));
         } catch (FirebaseAuthException e) {
+            String errorMessage = e.getMessage();
+            if (errorMessage.contains("Failed to parse")) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(ApiResponse.fail("Token Firebase invalide. Assurez-vous d'utiliser un Firebase ID Token (pas un custom token). " +
+                                "Obtenez-le depuis votre application Flutter/Angular après authentification Firebase."));
+            }
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.fail("Token Firebase invalide: " + e.getMessage()));
+                    .body(ApiResponse.fail("Token Firebase invalide: " + errorMessage));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.fail("Erreur lors de l'authentification: " + e.getMessage()));
