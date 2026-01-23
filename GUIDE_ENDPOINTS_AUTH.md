@@ -534,4 +534,39 @@ Pour chaque endpoint dans votre frontend :
 
 ---
 
+---
+
+## 🔑 Mot de passe oublié (Forgot Password)
+
+Pour réinitialiser le mot de passe, vous n'avez pas besoin du backend. Vous devez utiliser directement le SDK Firebase dans votre application.
+
+### Exemple Flutter
+```dart
+Future<void> resetPassword(String email) async {
+  try {
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    print("Email de réinitialisation envoyé !");
+  } catch (e) {
+    print("Erreur: $e");
+  }
+}
+```
+
+### Exemple Angular
+```typescript
+import { getAuth, sendPasswordResetEmail } from "firebase/auth";
+
+async resetPassword(email: string) {
+  const auth = getAuth();
+  try {
+    await sendPasswordResetEmail(auth, email);
+    console.log("Email de réinitialisation envoyé !");
+  } catch (error) {
+    console.error("Erreur:", error);
+  }
+}
+```
+
+---
+
 Bon développement ! 🚀

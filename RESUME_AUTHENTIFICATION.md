@@ -324,4 +324,16 @@ User {
 
 **L'enregistrement et l'authentification sont gérés par Firebase, et le backend crée automatiquement l'utilisateur dans MySQL lors de la première authentification.**
 
-Pas besoin d'endpoints séparés pour l'enregistrement ou le login - tout se fait via Firebase ! 🚀
+---
+
+## 🔑 Mot de passe oublié (Forgot Password)
+
+Comme l'authentification est gérée par Firebase, la réinitialisation du mot de passe se fait **directement depuis le frontend** sans passer par le backend.
+
+### Pourquoi ?
+- Firebase gère l'envoi de l'email.
+- Firebase fournit le lien sécurisé.
+- Firebase propose une page de réinitialisation automatique.
+
+### Comment faire ?
+Il suffit d'appeler la fonction Firebase dans votre frontend (Flutter/Angular) avec l'email de l'utilisateur.
