@@ -32,10 +32,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Permettre les endpoints d'authentification sans authentification préalable
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/google", "/api/auth/me").permitAll()
+                        .requestMatchers("/api/auth/me").permitAll()
                         // Toutes les autres requêtes nécessitent une authentification
-                        .anyRequest().authenticated()
-                );
+                        .anyRequest().authenticated());
 
         // Ajouter le filtre Firebase avant le filtre d'authentification par défaut
         http.addFilterBefore(firebaseTokenFilter, UsernamePasswordAuthenticationFilter.class);

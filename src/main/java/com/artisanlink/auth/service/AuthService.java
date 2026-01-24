@@ -38,12 +38,33 @@ public class AuthService {
 
         // Vérifier le token Firebase
         FirebaseToken decodedToken = FirebaseAuth.getInstance().verifyIdToken(firebaseToken);
-        String firebaseUid = decodedToken.getUid();
         String email = decodedToken.getEmail();
 
         if (email == null) {
             throw new RuntimeException("L'email est requis dans le token Firebase");
         }
+
+        User user = getOrCreateUser(decodedToken);
+
+        // Construire la réponse
+        UserProfileResponse userProfile = mapToProfileResponse(user);
+
+        return MeResponse.builder()
+                .user(userProfile)
+                .message("Utilisateur authentifié avec succès")
+                .build();
+    }
+
+    /**
+     * Crée ou met à jour l'utilisateur à partir du token Firebase
+     * 
+     * @param decodedToken Le token Firebase décodé
+     * @return L'utilisateur persistant
+     */
+    @Transactional
+    public User getOrCreateUser(FirebaseToken decodedToken) {
+        String firebaseUid = decodedToken.getUid();
+        String email = decodedToken.getEmail();
 
         // Chercher l'utilisateur par firebase_uid ou email
         User user = userRepository.findByFirebaseUid(firebaseUid)
@@ -66,14 +87,7 @@ public class AuthService {
                 user = userRepository.save(user);
             }
         }
-
-        // Construire la réponse
-        UserProfileResponse userProfile = mapToProfileResponse(user);
-
-        return MeResponse.builder()
-                .user(userProfile)
-                .message("Utilisateur authentifié avec succès")
-                .build();
+        return user;
     }
 
     /**
