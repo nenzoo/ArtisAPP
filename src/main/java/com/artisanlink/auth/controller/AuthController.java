@@ -1,6 +1,7 @@
 package com.artisanlink.auth.controller;
 
 import com.artisanlink.auth.dto.UserSyncRequest;
+import com.artisanlink.auth.dto.MeResponse;
 import com.artisanlink.auth.dto.UserProfileResponse;
 import com.artisanlink.auth.service.AuthService;
 import com.artisanlink.common.ApiResponse;
