@@ -2,6 +2,7 @@ package com.artisanlink.auth.service;
 
 import com.artisanlink.auth.dto.MeResponse;
 import com.artisanlink.auth.dto.UserProfileResponse;
+import com.artisanlink.auth.dto.UserSyncRequest;
 import com.artisanlink.common.enums.Role;
 import com.artisanlink.user.model.User;
 import com.artisanlink.user.repository.UserRepository;
@@ -30,7 +31,8 @@ public class AuthService {
      * @throws FirebaseAuthException Si le token est invalide
      */
     @Transactional
-    public MeResponse verifyFirebaseTokenAndCreateUser(String firebaseToken) throws FirebaseAuthException {
+    public MeResponse verifyFirebaseTokenAndCreateUser(String firebaseToken, UserSyncRequest syncRequest)
+            throws FirebaseAuthException {
         // Validation basique du format
         if (firebaseToken == null || firebaseToken.trim().isEmpty()) {
             throw new IllegalArgumentException("Le token Firebase ne peut pas être vide");
@@ -44,7 +46,7 @@ public class AuthService {
             throw new RuntimeException("L'email est requis dans le token Firebase");
         }
 
-        User user = getOrCreateUser(decodedToken);
+        User user = getOrCreateUser(decodedToken, syncRequest);
 
         // Construire la réponse
         UserProfileResponse userProfile = mapToProfileResponse(user);
@@ -61,8 +63,27 @@ public class AuthService {
      * @param decodedToken Le token Firebase décodé
      * @return L'utilisateur persistant
      */
+    /**
+     * Crée ou met à jour l'utilisateur à partir du token Firebase
+     * 
+     * @param decodedToken Le token Firebase décodé
+     * @return L'utilisateur persistant
+     */
     @Transactional
     public User getOrCreateUser(FirebaseToken decodedToken) {
+        return getOrCreateUser(decodedToken, null);
+    }
+
+    /**
+     * Crée ou met à jour l'utilisateur à partir du token Firebase et des données
+     * fournies
+     * 
+     * @param decodedToken Le token Firebase décodé
+     * @param syncRequest  Les données optionnelles fournies par le client
+     * @return L'utilisateur persistant
+     */
+    @Transactional
+    public User getOrCreateUser(FirebaseToken decodedToken, UserSyncRequest syncRequest) {
         String firebaseUid = decodedToken.getUid();
         String email = decodedToken.getEmail();
 
@@ -72,7 +93,7 @@ public class AuthService {
 
         if (user == null) {
             // Créer un nouvel utilisateur
-            user = createUserFromToken(decodedToken);
+            user = createUserFromToken(decodedToken, syncRequest);
         } else {
             // Mettre à jour les informations existantes
             boolean updated = false;
@@ -81,6 +102,25 @@ public class AuthService {
             if (user.getFirebaseUid() == null || !user.getFirebaseUid().equals(firebaseUid)) {
                 user.setFirebaseUid(firebaseUid);
                 updated = true;
+            }
+
+            // Mettre à jour avec les données fournies si présentes
+            if (syncRequest != null) {
+                if (syncRequest.getFirstName() != null && !syncRequest.getFirstName().isEmpty()
+                        && !syncRequest.getFirstName().equals(user.getFirstName())) {
+                    user.setFirstName(syncRequest.getFirstName());
+                    updated = true;
+                }
+                if (syncRequest.getLastName() != null && !syncRequest.getLastName().isEmpty()
+                        && !syncRequest.getLastName().equals(user.getLastName())) {
+                    user.setLastName(syncRequest.getLastName());
+                    updated = true;
+                }
+                if (syncRequest.getPhone() != null && !syncRequest.getPhone().isEmpty()
+                        && !syncRequest.getPhone().equals(user.getPhone())) {
+                    user.setPhone(syncRequest.getPhone());
+                    updated = true;
+                }
             }
 
             if (updated) {
@@ -109,7 +149,7 @@ public class AuthService {
         return mapToProfileResponse(user);
     }
 
-    private User createUserFromToken(FirebaseToken decodedToken) {
+    private User createUserFromToken(FirebaseToken decodedToken, UserSyncRequest syncRequest) {
         String firebaseUid = decodedToken.getUid();
         String email = decodedToken.getEmail();
         String name = decodedToken.getName();
@@ -117,17 +157,34 @@ public class AuthService {
         String firstName = "User";
         String lastName = "Name";
 
-        // Extraire firstName et lastName du nom Firebase si disponible
-        if (name != null && !name.isEmpty()) {
-            String[] nameParts = name.split(" ", 2);
-            firstName = nameParts[0];
-            lastName = nameParts.length > 1 ? nameParts[1] : "";
+        // Priorité aux données fournies
+        if (syncRequest != null) {
+            if (syncRequest.getFirstName() != null && !syncRequest.getFirstName().isEmpty()) {
+                firstName = syncRequest.getFirstName();
+            }
+            if (syncRequest.getLastName() != null && !syncRequest.getLastName().isEmpty()) {
+                lastName = syncRequest.getLastName();
+            }
         }
 
-        // Récupérer le téléphone depuis les claims Firebase si disponible
-        String phone = decodedToken.getClaims().get("phone_number") != null
-                ? decodedToken.getClaims().get("phone_number").toString()
-                : "";
+        // Sinon, extraire du token si pas déjà défini par syncRequest
+        if ((firstName.equals("User") || lastName.equals("Name")) && name != null && !name.isEmpty()) {
+            if (firstName.equals("User")) {
+                String[] nameParts = name.split(" ", 2);
+                firstName = nameParts[0];
+                lastName = nameParts.length > 1 ? nameParts[1] : (lastName.equals("Name") ? "" : lastName);
+            }
+        }
+
+        // Récupérer le téléphone depuis syncRequest (priorité) ou claims Firebase
+        String phone = "";
+        if (syncRequest != null && syncRequest.getPhone() != null && !syncRequest.getPhone().isEmpty()) {
+            phone = syncRequest.getPhone();
+        } else {
+            phone = decodedToken.getClaims().get("phone_number") != null
+                    ? decodedToken.getClaims().get("phone_number").toString()
+                    : "";
+        }
 
         User user = User.builder()
                 .firebaseUid(firebaseUid)

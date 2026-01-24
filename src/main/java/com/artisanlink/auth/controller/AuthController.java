@@ -1,6 +1,6 @@
 package com.artisanlink.auth.controller;
 
-import com.artisanlink.auth.dto.MeResponse;
+import com.artisanlink.auth.dto.UserSyncRequest;
 import com.artisanlink.auth.dto.UserProfileResponse;
 import com.artisanlink.auth.service.AuthService;
 import com.artisanlink.common.ApiResponse;
@@ -30,7 +30,9 @@ public class AuthController {
      * <token>
      */
     @PostMapping("/me")
-    public ResponseEntity<ApiResponse<MeResponse>> verifyTokenAndCreateUser(HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<MeResponse>> verifyTokenAndCreateUser(
+            HttpServletRequest request,
+            @RequestBody(required = false) UserSyncRequest syncRequest) {
         try {
             String authHeader = request.getHeader("Authorization");
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -55,7 +57,7 @@ public class AuthController {
                                 "Format de token invalide. Un Firebase ID Token doit être un JWT avec 3 parties séparées par des points."));
             }
 
-            MeResponse meResponse = authService.verifyFirebaseTokenAndCreateUser(firebaseToken);
+            MeResponse meResponse = authService.verifyFirebaseTokenAndCreateUser(firebaseToken, syncRequest);
 
             return ResponseEntity.ok(ApiResponse.ok("Authentification réussie", meResponse));
         } catch (FirebaseAuthException e) {
