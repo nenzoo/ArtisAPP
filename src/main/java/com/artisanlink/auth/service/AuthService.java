@@ -192,7 +192,7 @@ public class AuthService {
                 .lastName(lastName)
                 .email(email)
                 .phone(phone)
-                .role(Role.CLIENT)
+                .roles(new java.util.HashSet<>(java.util.List.of(Role.CLIENT)))
                 .build();
 
         return userRepository.save(user);
@@ -206,7 +206,7 @@ public class AuthService {
                 .lastName(user.getLastName())
                 .email(user.getEmail())
                 .phone(user.getPhone())
-                .role(user.getRole())
+                .roles(user.getRoles())
                 .build();
     }
 }

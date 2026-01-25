@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthService authService;
@@ -27,8 +26,11 @@ public class AuthController {
      * Vérifie le token Firebase et crée/récupère l'utilisateur dans MySQL.
      * C'est le point d'entrée unique pour le login et le register.
      * 
-     * Le token Firebase doit être envoyé dans le header Authorization: Bearer
-     * <token>
+     * ⚠️ IMPORTANT: Cet endpoint est PUBLIC (pas d'authentification requise)
+     * car c'est l'endpoint d'authentification initiale. Le token Firebase
+     * est vérifié dans le contrôleur lui-même, pas par le filtre de sécurité.
+     * 
+     * Le token Firebase doit être envoyé dans le header Authorization: Bearer <token>
      */
     @PostMapping("/me")
     public ResponseEntity<ApiResponse<MeResponse>> verifyTokenAndCreateUser(
@@ -82,7 +84,8 @@ public class AuthController {
      * GET /api/auth/profile
      * Retourne les informations de l'utilisateur actuellement authentifié
      * 
-     * L'utilisateur doit être authentifié via FirebaseTokenFilter
+     * ⚠️ PROTÉGÉ: L'utilisateur doit être authentifié via FirebaseTokenFilter.
+     * Un token Firebase valide est requis dans le header Authorization.
      */
     @GetMapping("/profile")
     public ResponseEntity<ApiResponse<UserProfileResponse>> getProfile() {

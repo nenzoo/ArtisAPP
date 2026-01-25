@@ -1,6 +1,5 @@
 package com.artisanlink.auth.dto;
 
-import com.artisanlink.common.enums.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,5 +16,5 @@ public class UserProfileResponse {
     private String lastName;
     private String email;
     private String phone;
-    private Role role;
+    private java.util.Set<com.artisanlink.common.enums.Role> roles;
 }

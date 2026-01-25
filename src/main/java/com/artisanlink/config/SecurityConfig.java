@@ -4,13 +4,36 @@ import com.artisanlink.security.AuthEntryPointJwt;
 import com.artisanlink.security.FirebaseTokenFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
+/**
+ * Configuration de sécurité Spring Security avec Firebase Authentication
+ * 
+ * Modèle de sécurité Sprint 2:
+ * - Accès PUBLIC (sans authentification):
+ *   * GET /services/** - Consultation et recherche de services
+ *   * GET /artisans/** - Consultation des profils artisans
+ *   * POST /api/auth/me - Authentification/Inscription (endpoint d'entrée)
+ * 
+ * - Accès PROTÉGÉ (authentification Firebase requise):
+ *   * POST /services/** - Création/modification de services (futur)
+ *   * POST /artisans/** - Création/modification de profils (futur)
+ *   * POST /bookings - Réservations (Sprint 3)
+ *   * POST /messages - Chat/Messagerie (Sprint 3)
+ *   * POST /reviews - Avis et notes (Sprint 3)
+ *   * PUT /profile - Modification du profil utilisateur
+ *   * Tous les autres endpoints d'écriture (POST/PUT/DELETE)
+ * 
+ * Comportement similaire à TaskRabbit / Airbnb / Fiverr :
+ * Consultation publique, authentification requise pour les actions.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -18,22 +41,53 @@ public class SecurityConfig {
 
     private final AuthEntryPointJwt unauthorizedHandler;
     private final FirebaseTokenFilter firebaseTokenFilter;
+    private final CorsConfigurationSource corsConfigurationSource;
 
-    public SecurityConfig(AuthEntryPointJwt unauthorizedHandler, FirebaseTokenFilter firebaseTokenFilter) {
+    public SecurityConfig(
+            AuthEntryPointJwt unauthorizedHandler,
+            FirebaseTokenFilter firebaseTokenFilter,
+            CorsConfigurationSource corsConfigurationSource) {
         this.unauthorizedHandler = unauthorizedHandler;
         this.firebaseTokenFilter = firebaseTokenFilter;
+        this.corsConfigurationSource = corsConfigurationSource;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+                // Désactiver CSRF car on utilise des tokens Firebase (API stateless)
                 .csrf(csrf -> csrf.disable())
+
+                // Configurer CORS avec la configuration globale
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+
+                // Gérer les erreurs d'authentification
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
+
+                // Session stateless (pas de session HTTP, tout est géré par Firebase tokens)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                // Configuration des autorisations
                 .authorizeHttpRequests(auth -> auth
-                        // Permettre les endpoints d'authentification sans authentification préalable
-                        .requestMatchers("/api/auth/me").permitAll()
-                        // Toutes les autres requêtes nécessitent une authentification
+                        // Endpoints publics - Consultation uniquement (GET)
+                        .requestMatchers(HttpMethod.GET, "/services/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/artisans/**").permitAll()
+
+                        // Endpoint d'authentification/inscription (POST)
+                        // Doit être public pour permettre la première connexion
+                        .requestMatchers(HttpMethod.POST, "/api/auth/me").permitAll()
+
+                        // Documentation Swagger (développement uniquement)
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+
+                        // Tous les autres endpoints nécessitent une authentification Firebase
+                        // Cela inclut :
+                        // - POST/PUT/DELETE sur /services/** et /artisans/**
+                        // - POST /bookings (réservations)
+                        // - POST /messages (chat)
+                        // - POST /reviews (avis)
+                        // - PUT /profile (modification profil)
+                        // - GET /api/auth/profile (profil utilisateur)
                         .anyRequest().authenticated());
 
         // Ajouter le filtre Firebase avant le filtre d'authentification par défaut

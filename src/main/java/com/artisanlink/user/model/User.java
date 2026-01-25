@@ -11,7 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
-import java.util.List;
+import java.util.Collection;
 
 @Entity
 @Table(name = "users")
@@ -40,14 +40,16 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String phone;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Convert(converter = com.artisanlink.common.converter.RoleSetConverter.class)
+    @Column(name = "roles", nullable = false)
     @Builder.Default
-    private Role role = Role.CLIENT;
+    private java.util.Set<Role> roles = new java.util.HashSet<>(java.util.List.of(Role.CLIENT));
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     @Override
@@ -82,4 +84,3 @@ public class User implements UserDetails {
         return true;
     }
 }
-

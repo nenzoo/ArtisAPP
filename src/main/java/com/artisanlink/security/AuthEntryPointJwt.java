@@ -11,6 +11,14 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+/**
+ * Point d'entrée pour gérer les erreurs d'authentification
+ * 
+ * Cette classe est appelée automatiquement par Spring Security lorsqu'un utilisateur
+ * non authentifié tente d'accéder à un endpoint protégé.
+ * 
+ * Retourne une réponse JSON avec le statut 401 (Unauthorized).
+ */
 @Component
 public class AuthEntryPointJwt implements AuthenticationEntryPoint {
 
