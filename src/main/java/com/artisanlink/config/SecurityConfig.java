@@ -16,20 +16,19 @@ import org.springframework.web.cors.CorsConfigurationSource;
 /**
  * Configuration de sécurité Spring Security avec Firebase Authentication
  * 
- * Modèle de sécurité Sprint 2:
+ * Modèle de sécurité Sprint 2 + Sprint 3:
  * - Accès PUBLIC (sans authentification):
- *   * GET /services/** - Consultation et recherche de services
- *   * GET /artisans/** - Consultation des profils artisans
- *   * POST /api/auth/me - Authentification/Inscription (endpoint d'entrée)
+ * * GET /services/** - Consultation et recherche de services
+ * * GET /artisans/** - Consultation des profils artisans
+ * * POST /api/auth/me - Authentification/Inscription (endpoint d'entrée)
  * 
  * - Accès PROTÉGÉ (authentification Firebase requise):
- *   * POST /services/** - Création/modification de services (futur)
- *   * POST /artisans/** - Création/modification de profils (futur)
- *   * POST /bookings - Réservations (Sprint 3)
- *   * POST /messages - Chat/Messagerie (Sprint 3)
- *   * POST /reviews - Avis et notes (Sprint 3)
- *   * PUT /profile - Modification du profil utilisateur
- *   * Tous les autres endpoints d'écriture (POST/PUT/DELETE)
+ * * POST/PUT/DELETE /artisan/** - Gestion profil et services artisan (Sprint 3)
+ * * POST /bookings - Réservations (Sprint futur)
+ * * POST /messages - Chat/Messagerie (Sprint futur)
+ * * POST /reviews - Avis et notes (Sprint futur)
+ * * PUT /profile - Modification du profil utilisateur
+ * * Tous les autres endpoints d'écriture (POST/PUT/DELETE)
  * 
  * Comportement similaire à TaskRabbit / Airbnb / Fiverr :
  * Consultation publique, authentification requise pour les actions.
@@ -80,9 +79,13 @@ public class SecurityConfig {
                         // Documentation Swagger (développement uniquement)
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
+                        // Endpoints artisan protégés (Sprint 3)
+                        // POST/PUT/DELETE sur /artisan/** nécessitent une authentification
+                        .requestMatchers("/artisan/**").authenticated()
+
                         // Tous les autres endpoints nécessitent une authentification Firebase
                         // Cela inclut :
-                        // - POST/PUT/DELETE sur /services/** et /artisans/**
+                        // - POST/PUT/DELETE sur /services/** (futur)
                         // - POST /bookings (réservations)
                         // - POST /messages (chat)
                         // - POST /reviews (avis)

@@ -11,6 +11,12 @@ public interface ArtisanRepository extends JpaRepository<ArtisanProfile, Long> {
     Optional<ArtisanProfile> findByUserId(Long userId);
 
     /**
+     * Récupère un profil artisan par le Firebase UID de l'utilisateur
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT a FROM ArtisanProfile a WHERE a.user.firebaseUid = :firebaseUid")
+    Optional<ArtisanProfile> findByUserFirebaseUid(String firebaseUid);
+
+    /**
      * Récupère un profil artisan avec ses services et son utilisateur chargés
      * Utilise JOIN FETCH pour éviter les LazyInitializationException
      */

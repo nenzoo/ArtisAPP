@@ -1,6 +1,7 @@
 package com.artisanlink.service.model;
 
 import com.artisanlink.artisan.model.ArtisanProfile;
+import com.artisanlink.common.enums.PriceType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,7 +29,16 @@ public class Service {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    private Double price;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "price_type", nullable = false)
+    private PriceType priceType;
+
+    @Column(name = "price_value", nullable = false)
+    private Double priceValue;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean active = true;
 
     @Column(nullable = false)
     private String category;

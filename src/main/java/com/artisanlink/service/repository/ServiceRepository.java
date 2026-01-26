@@ -13,4 +13,14 @@ public interface ServiceRepository extends JpaRepository<Service, Long> {
 
     @Query("SELECT s FROM Service s WHERE (:category IS NULL OR s.category = :category) AND (:city IS NULL OR s.city = :city)")
     List<Service> search(@Param("category") String category, @Param("city") String city);
+
+    /**
+     * Récupère tous les services d'un artisan
+     */
+    List<Service> findByArtisanId(Long artisanId);
+
+    /**
+     * Récupère les services d'un artisan filtrés par statut actif
+     */
+    List<Service> findByArtisanIdAndActive(Long artisanId, Boolean active);
 }

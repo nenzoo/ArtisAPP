@@ -45,7 +45,9 @@ public class ServiceListingServiceImpl implements ServiceListingService {
                 .id(service.getId())
                 .title(service.getTitle())
                 .description(service.getDescription())
-                .price(service.getPrice())
+                .priceType(service.getPriceType())
+                .priceValue(service.getPriceValue())
+                .active(service.getActive())
                 .category(service.getCategory())
                 .city(service.getCity())
                 .createdAt(service.getCreatedAt())
@@ -54,7 +56,7 @@ public class ServiceListingServiceImpl implements ServiceListingService {
                         .firstName(service.getArtisan().getUser().getFirstName())
                         .lastName(service.getArtisan().getUser().getLastName())
                         .photoUrl(service.getArtisan().getPhotoUrl())
-                        .rating(service.getArtisan().getRating())
+                        .city(service.getArtisan().getCity())
                         .build())
                 .build();
     }

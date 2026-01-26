@@ -14,5 +14,5 @@ public class ArtisanSummaryDTO {
     private String firstName;
     private String lastName;
     private String photoUrl;
-    private Double rating;
+    private String city;
 }

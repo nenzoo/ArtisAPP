@@ -2,6 +2,8 @@ package com.artisanlink.common;
 
 import com.artisanlink.artisan.model.ArtisanProfile;
 import com.artisanlink.artisan.repository.ArtisanRepository;
+import com.artisanlink.common.enums.ArtisanStatus;
+import com.artisanlink.common.enums.PriceType;
 import com.artisanlink.common.enums.Role;
 import com.artisanlink.service.model.Service;
 import com.artisanlink.service.repository.ServiceRepository;
@@ -67,17 +69,21 @@ public class DataInitializer implements CommandLineRunner {
                 // 2. Create Artisan Profiles
                 ArtisanProfile profile1 = ArtisanProfile.builder()
                                 .user(user1)
+                                .metier("Plombier")
                                 .bio("Expert en plomberie et chauffage avec 10 ans d'expérience.")
                                 .city("Casablanca")
-                                .rating(4.8)
+                                .experience(10)
+                                .status(ArtisanStatus.APPROVED)
                                 .photoUrl("https://ui-avatars.com/api/?name=Ahmed+Artisan")
                                 .build();
 
                 ArtisanProfile profile2 = ArtisanProfile.builder()
                                 .user(user2)
+                                .metier("Menuisier")
                                 .bio("Menuisier passionné, spécialisé dans le mobilier sur mesure.")
                                 .city("Rabat")
-                                .rating(4.5)
+                                .experience(8)
+                                .status(ArtisanStatus.APPROVED)
                                 .photoUrl("https://ui-avatars.com/api/?name=Karim+Bricoleur")
                                 .build();
 
@@ -91,7 +97,9 @@ public class DataInitializer implements CommandLineRunner {
                                 .description("Réparation rapide de toutes sortes de fuites d'eau.")
                                 .category("Plomberie")
                                 .city("Casablanca")
-                                .price(200.0)
+                                .priceType(PriceType.FIXED)
+                                .priceValue(200.0)
+                                .active(true)
                                 .build();
 
                 Service s2 = Service.builder()
@@ -100,7 +108,9 @@ public class DataInitializer implements CommandLineRunner {
                                 .description("Installation de chauffe-eau électrique ou gaz.")
                                 .category("Plomberie")
                                 .city("Casablanca")
-                                .price(500.0)
+                                .priceType(PriceType.FIXED)
+                                .priceValue(500.0)
+                                .active(true)
                                 .build();
 
                 Service s3 = Service.builder()
@@ -109,7 +119,9 @@ public class DataInitializer implements CommandLineRunner {
                                 .description("Table en bois massif sur mesure.")
                                 .category("Menuiserie")
                                 .city("Rabat")
-                                .price(1500.0)
+                                .priceType(PriceType.FIXED)
+                                .priceValue(1500.0)
+                                .active(true)
                                 .build();
 
                 serviceRepository.saveAll(List.of(s1, s2, s3));
