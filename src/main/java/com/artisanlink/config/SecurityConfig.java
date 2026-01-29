@@ -69,8 +69,8 @@ public class SecurityConfig {
                 // Configuration des autorisations
                 .authorizeHttpRequests(auth -> auth
                         // Endpoints publics - Consultation uniquement (GET)
-                        .requestMatchers(HttpMethod.GET, "/services/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/artisans/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/services/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/artisans/**").permitAll()
 
                         // Endpoint d'authentification/inscription (POST)
                         // Doit être public pour permettre la première connexion
@@ -80,8 +80,8 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // Endpoints artisan protégés (Sprint 3)
-                        // POST/PUT/DELETE sur /artisan/** nécessitent une authentification
-                        .requestMatchers("/artisan/**").authenticated()
+                        // POST/PUT/DELETE sur /api/artisan/** nécessitent une authentification
+                        .requestMatchers("/api/artisan/**").authenticated()
 
                         // Tous les autres endpoints nécessitent une authentification Firebase
                         // Cela inclut :

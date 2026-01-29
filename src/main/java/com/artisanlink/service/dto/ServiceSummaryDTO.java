@@ -1,5 +1,6 @@
 package com.artisanlink.service.dto;
 
+import com.artisanlink.artisan.dto.ArtisanSummaryDTO;
 import com.artisanlink.common.enums.PriceType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,4 +23,5 @@ public class ServiceSummaryDTO {
     private String category;
     private String city;
     private LocalDateTime createdAt;
+    private ArtisanSummaryDTO artisan;
 }

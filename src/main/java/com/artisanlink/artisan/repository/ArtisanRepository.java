@@ -10,6 +10,8 @@ import java.util.Optional;
 public interface ArtisanRepository extends JpaRepository<ArtisanProfile, Long> {
     Optional<ArtisanProfile> findByUserId(Long userId);
 
+    Optional<ArtisanProfile> findByUser(com.artisanlink.user.model.User user);
+
     /**
      * Récupère un profil artisan par le Firebase UID de l'utilisateur
      */

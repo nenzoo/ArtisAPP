@@ -17,11 +17,11 @@ public class ServiceDTO {
     private Long id;
     private String title;
     private String description;
+    private String category;
     private PriceType priceType;
     private Double priceValue;
-    private Boolean active;
-    private String category;
     private String city;
+    private Boolean active;
     private LocalDateTime createdAt;
     private ArtisanSummaryDTO artisan;
 }

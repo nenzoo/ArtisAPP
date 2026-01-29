@@ -22,16 +22,20 @@ import java.io.IOException;
 /**
  * Filtre de sécurité pour vérifier les tokens Firebase
  * 
- * Ce filtre intercepte toutes les requêtes et vérifie la présence d'un token Firebase
- * dans le header Authorization. Si le token est valide, l'utilisateur est authentifié
+ * Ce filtre intercepte toutes les requêtes et vérifie la présence d'un token
+ * Firebase
+ * dans le header Authorization. Si le token est valide, l'utilisateur est
+ * authentifié
  * dans le contexte Spring Security.
  * 
  * Règles de sécurité Sprint 2:
- * - Les requêtes GET sur /services/** et /artisans/** sont publiques (pas de vérification)
+ * - Les requêtes GET sur /services/** et /artisans/** sont publiques (pas de
+ * vérification)
  * - Les requêtes POST/PUT/DELETE nécessitent un token Firebase valide
  * - L'endpoint POST /api/auth/me est public (authentification initiale)
  * 
- * Optimisation: Les endpoints publics GET sont ignorés pour améliorer les performances
+ * Optimisation: Les endpoints publics GET sont ignorés pour améliorer les
+ * performances
  * en évitant le traitement inutile du token.
  */
 @Component
@@ -103,13 +107,15 @@ public class FirebaseTokenFilter extends OncePerRequestFilter {
      * - Documentation Swagger
      * 
      * @param method Méthode HTTP (GET, POST, etc.)
-     * @param path Chemin de la requête
+     * @param path   Chemin de la requête
      * @return true si l'endpoint est public, false sinon
      */
     private boolean isPublicEndpoint(String method, String path) {
         // GET sur services et artisans sont publics
         if ("GET".equals(method)) {
-            if (path.startsWith("/services") || path.startsWith("/artisans")) {
+            // Utiliser startsWith au lieu de contains pour éviter de matcher
+            // /api/artisan/services
+            if (path.startsWith("/api/services") || path.startsWith("/api/artisans")) {
                 return true;
             }
         }

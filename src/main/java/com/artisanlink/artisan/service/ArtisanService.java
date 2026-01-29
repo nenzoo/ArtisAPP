@@ -7,9 +7,9 @@ import com.artisanlink.artisan.dto.UpdateArtisanProfileRequest;
 public interface ArtisanService {
     ArtisanProfileDTO getArtisanProfile(Long id);
 
-    ArtisanProfileDTO createArtisanProfile(String firebaseUid, CreateArtisanProfileRequest request);
+    ArtisanProfileDTO createArtisanProfile(String email, CreateArtisanProfileRequest request);
 
-    ArtisanProfileDTO updateArtisanProfile(String firebaseUid, UpdateArtisanProfileRequest request);
+    ArtisanProfileDTO updateArtisanProfile(String email, UpdateArtisanProfileRequest request);
 
-    ArtisanProfileDTO getMyArtisanProfile(String firebaseUid);
+    ArtisanProfileDTO getMyArtisanProfile(String email);
 }

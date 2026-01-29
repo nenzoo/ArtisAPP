@@ -14,9 +14,9 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "services")
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Service {
 
     @Id
@@ -29,6 +29,9 @@ public class Service {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(nullable = false)
+    private String category;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "price_type", nullable = false)
     private PriceType priceType;
@@ -37,20 +40,17 @@ public class Service {
     private Double priceValue;
 
     @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
     @Builder.Default
     private Boolean active = true;
 
-    @Column(nullable = false)
-    private String category;
-
-    @Column(nullable = false)
-    private String city;
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "artisan_id", nullable = false)
     private ArtisanProfile artisan;
-
-    @CreationTimestamp
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
 }

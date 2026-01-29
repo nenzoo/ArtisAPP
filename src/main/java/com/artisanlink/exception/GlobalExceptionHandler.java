@@ -77,6 +77,16 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Gère les RuntimeException (erreurs métier) (400)
+     */
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ApiResponse<Void>> handleRuntimeException(RuntimeException ex) {
+        logger.warn("Runtime exception: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.fail(ex.getMessage()));
+    }
+
+    /**
      * Gère toutes les autres exceptions non prévues (500)
      */
     @ExceptionHandler(Exception.class)

@@ -13,9 +13,7 @@ import lombok.NoArgsConstructor;
 public class UpdateArtisanProfileRequest {
 
     private String metier;
-
     private String city;
-
     private String bio;
 
     @Min(value = 0, message = "L'expérience doit être positive")

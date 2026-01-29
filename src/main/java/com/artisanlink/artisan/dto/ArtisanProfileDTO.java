@@ -17,11 +17,13 @@ public class ArtisanProfileDTO {
     private Long id;
     private String firstName;
     private String lastName;
+    private String email;
+    private String phone;
     private String metier;
-    private String bio;
-    private String photoUrl;
-    private Integer experience;
-    private ArtisanStatus status;
     private String city;
+    private String bio;
+    private Integer experience;
+    private String photoUrl;
+    private ArtisanStatus status;
     private List<ServiceSummaryDTO> services;
 }

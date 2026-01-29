@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "artisan_profiles")
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class ArtisanProfile {
 
     @Id
